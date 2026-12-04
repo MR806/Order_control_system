@@ -37,6 +37,7 @@ function AppContent() {
     apply3mfData,
     nextProductId,
     handleColorChange,
+    updateFormFields,
   } = useCalculadora();
 
   const {
@@ -149,6 +150,8 @@ function AppContent() {
                 categories={categories.map(c => c.name)}
                 onApply3mf={apply3mfData}
                 handleColorChange={handleColorChange}
+                manufacturingCost={results.manufacturingCost}
+                updateFormFields={updateFormFields}
               />
             </div>
             <div className="calc-results-col">

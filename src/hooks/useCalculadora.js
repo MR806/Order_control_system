@@ -71,6 +71,13 @@ export function useCalculadora() {
     }));
   };
 
+  const updateFormFields = (updates) => {
+    setFormData((prev) => ({
+      ...prev,
+      ...updates,
+    }));
+  };
+
   /**
    * Apply data extracted from a parsed 3MF file into the calculator form.
    * Only overwrites fields that the parser actually found (non-null).
@@ -264,5 +271,6 @@ export function useCalculadora() {
     apply3mfData,
     nextProductId,
     handleColorChange,
+    updateFormFields,
   };
 }
