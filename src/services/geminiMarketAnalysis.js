@@ -5,7 +5,7 @@
  */
 
 const GEMINI_ENDPOINT =
-  'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+  'https://aiplatform.googleapis.com/v1/publishers/google/models/gemini-2.5-flash:generateContent';
 
 /**
  * Extract MIME type and raw Base64 payload from a Data URL.
@@ -79,29 +79,22 @@ export async function analyzeMarketWithGemini({ photo, manufacturingCost }) {
 
   const prompt = `Analise a imagem deste item decorativo ou utilitário produzido em impressão 3D (marca AfroPrint, Maputo, Moçambique). Considere o custo base de fabricação de ${costFormatted} MZN. Pesquise referências de preços de peças similares de decoração, presentes personalizados ou utilidades domésticas vendidas em lojas online, marketplaces e lojas em Maputo (em MZN) ou África do Sul (convertendo ZAR para MZN). Responda apenas com um JSON válido contendo: suggestedPrice (número inteiro em MZN ideal para venda em Maputo), minMarketPrice (número), maxMarketPrice (número), category (sugestão de categoria) e justification (explicação curta de 2 linhas em português justificando o posicionamento de preço).`;
 
-  const response = await fetch(GEMINI_ENDPOINT, {
+  const response = await fetch(`${GEMINI_ENDPOINT}?key=${encodeURIComponent(apiKey)}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'x-goog-api-key': import.meta.env.VITE_GEMINI_API_KEY,
     },
     body: JSON.stringify({
       contents: [
         {
+          role: 'user',
           parts: [
-            {
-              inline_data: {
-                mime_type: mimeType,
-                data: base64Data,
-              },
-            },
-            {
-              text: prompt,
-            },
+            { text: prompt },
+            { inlineData: { mimeType, data: base64Data } },
           ],
         },
       ],
-      tools: [{ google_search: {} }],
+      tools: [{ googleSearch: {} }],
     }),
   });
 
