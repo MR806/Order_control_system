@@ -3,7 +3,7 @@ import { collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, query, order
 import { db } from '../firebase';
 import { generateNextProductId, getProductDisplayId } from '../utils/productId';
 
-const MATERIAL_COST_PER_GRAM = 3.5545; // ~3.55 MZN/g (3554.50 MZN por 1kg)
+const DEFAULT_FILAMENT_PRICE_PER_KG = 3000;
 const ENERGY_CONSUMPTION_KW = 0.12;
 
 export function useCalculadora() {
@@ -13,6 +13,7 @@ export function useCalculadora() {
     name: '',
     category: '',
     weight: 0,
+    filamentPricePerKg: DEFAULT_FILAMENT_PRICE_PER_KG,
     time: 0,
     packaging: 0,
     energyTariff: 10,
@@ -48,7 +49,10 @@ export function useCalculadora() {
     const { name, value, type } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: type === 'number' || type === 'range' ? Number(value) : value,
+      [name]:
+        name === 'filamentPricePerKg'
+          ? (value === '' ? '' : Number(value))
+          : (type === 'number' || type === 'range' ? Number(value) : value),
     }));
   };
 
@@ -84,7 +88,11 @@ export function useCalculadora() {
     }));
   };
 
-  const materialCost = formData.weight * MATERIAL_COST_PER_GRAM;
+  const filamentPricePerKgValue =
+    formData.filamentPricePerKg === '' || formData.filamentPricePerKg == null
+      ? 0
+      : Number(formData.filamentPricePerKg);
+  const materialCost = (formData.weight / 1000) * filamentPricePerKgValue;
   const energyCost = formData.time * ENERGY_CONSUMPTION_KW * formData.energyTariff;
   const manufacturingCost = materialCost + energyCost + formData.packaging;
   const profit = manufacturingCost * (formData.margin / 100);
@@ -107,6 +115,7 @@ export function useCalculadora() {
       name: '',
       category: '',
       weight: 0,
+      filamentPricePerKg: DEFAULT_FILAMENT_PRICE_PER_KG,
       time: 0,
       packaging: 0,
       energyTariff: 10,
@@ -125,12 +134,20 @@ export function useCalculadora() {
       ? String(budget.customId).trim()
       : getProductDisplayId(budget, history);
 
+    const savedFilamentPrice =
+      budget.filamentPricePerKg !== undefined &&
+      budget.filamentPricePerKg !== null &&
+      budget.filamentPricePerKg !== ''
+        ? Number(budget.filamentPricePerKg)
+        : DEFAULT_FILAMENT_PRICE_PER_KG;
+
     setFormData({
       id: budget.id || null,
       customId: existingCustomId,
       name: budget.name || '',
       category: budget.category || '',
       weight: budget.weight || 0,
+      filamentPricePerKg: savedFilamentPrice,
       time: budget.time || 0,
       packaging: budget.packaging || 0,
       energyTariff: budget.energyTariff || 10,
@@ -165,6 +182,7 @@ export function useCalculadora() {
         await updateDoc(budgetRef, {
           ...dataToSave,
           ...results,
+          filamentPricePerKg: filamentPricePerKgValue,
           customId: resolvedCustomId,
           updatedAt: new Date().toISOString(),
         });
@@ -186,6 +204,7 @@ export function useCalculadora() {
     const newBudget = {
       ...formData,
       ...results,
+      filamentPricePerKg: filamentPricePerKgValue,
       customId: assignedId,
       date: new Date().toISOString(),
       isFavorite: false,

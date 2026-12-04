@@ -3,7 +3,7 @@ import {
   Box, Clock, Zap, Target, Package, Image as ImageIcon,
   UploadCloud, X, FileCode2, CheckCircle2, AlertCircle,
   Loader2, Scale, RefreshCw, CloudUpload, ExternalLink,
-  Palette, Check,
+  Palette, Check, Banknote,
 } from 'lucide-react';
 import { parse3mf } from '../../utils/parse3mf';
 import { use3mfUpload } from '../../hooks/use3mfUpload';
@@ -350,6 +350,26 @@ export default function CalculatorForm({ formData, handleChange, handlePhotoChan
               <label>Weight (g)</label>
               <input type="number" name="weight" value={formData.weight || ''} onChange={handleChange} min="0" step="any" />
             </div>
+            <div className="form-group flex-1">
+              <label htmlFor="filamentPricePerKg">Preço do Filamento (MZN / 1 kg)</label>
+              <div className="relative" style={{ position: 'relative' }}>
+                <input
+                  id="filamentPricePerKg"
+                  type="number"
+                  name="filamentPricePerKg"
+                  value={formData.filamentPricePerKg ?? 3000}
+                  onChange={handleChange}
+                  min="0"
+                  step="any"
+                  placeholder="3000"
+                  className="w-full rounded-lg border border-slate-700/50 bg-slate-900/50 px-4 py-2 text-white pr-10 focus:border-blue-500 focus:outline-none"
+                  style={{ width: '100%', paddingRight: '2.5rem' }}
+                />
+                <Banknote size={16} className="icon-muted" style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+              </div>
+            </div>
+          </div>
+          <div className="form-row">
             <div className="form-group flex-1">
               <label>Print Time (hrs)</label>
               <div style={{ position: 'relative' }}>
